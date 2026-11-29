@@ -1,0 +1,58 @@
+# Claude Code on the UGREEN NAS (with video tools)
+# Paste this into UGOS Docker > Project > Edit, then Deploy.
+# First start takes 3-5 minutes (installs ffmpeg, Chromium, Python and Claude Code).
+
+services:
+  claude-code:
+    image: node:22-bookworm
+    container_name: claude-code
+    hostname: claude-nas
+    restart: unless-stopped
+    init: true
+    shm_size: "1gb"            # Chromium needs this for frame rendering
+    working_dir: /workspace
+    environment:
+      - TZ=Asia/Karachi
+      - HOME=/home/node
+      - CLAUDE_CONFIG_DIR=/home/node/.claude
+      - PATH=/home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      - CHROME_PATH=/usr/bin/chromium
+      - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+      - VIDEOS_DIR=/videos
+      # Optional: skip the browser login. Run `claude setup-token` on your PC and paste the token here.
+      # - CLAUDE_CODE_OAUTH_TOKEN=
+    volumes:
+      # Code and git repos
+      - ./workspace:/workspace
+      # Finished videos. Create a shared folder called "YouTube" in UGOS first.
+      # Check the real path in File Manager > right-click the folder > Properties.
+      - /volume1/YouTube:/videos
+      # Claude login, SSH key for GitHub, git config. Survives updates and redeploys.
+      - claude-home:/home/node
+    command:
+      - bash
+      - -c
+      - |
+        set -e
+        if [ ! -f /opt/.deps-v2 ]; then
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            tmux ripgrep less nano jq \
+            ffmpeg imagemagick \
+            python3 python3-pip python3-venv \
+            chromium fonts-noto-core fonts-noto-color-emoji fonts-dejavu
+          rm -rf /var/lib/apt/lists/*
+          touch /opt/.deps-v2
+        fi
+        chown node:node /home/node
+        for d in /workspace /videos; do
+          if [ "$$(stat -c %u $$d)" = "0" ]; then chown node:node $$d; fi
+        done
+        if [ ! -x /home/node/.local/bin/claude ]; then
+          su node -s /bin/bash -c 'curl -fsSL https://claude.ai/install.sh | bash'
+        fi
+        echo "claude-code ready"
+        exec sleep infinity
+
+volumes:
+  claude-home:

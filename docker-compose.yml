@@ -24,9 +24,9 @@ services:
     volumes:
       # Code and git repos
       - ./workspace:/workspace
-      # Finished videos. Create a shared folder called "YouTube" in UGOS first.
-      # Check the real path in File Manager > right-click the folder > Properties.
-      - /volume1/YouTube:/videos
+      # Finished videos. Folder "videos" next to this compose file
+      # (\\DXP2800GT-7649\docker\claude-code\videos on the network).
+      - ./videos:/videos
       # Claude login, SSH key for GitHub, git config. Survives updates and redeploys.
       - claude-home:/home/node
     command:

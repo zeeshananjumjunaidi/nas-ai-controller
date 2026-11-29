@@ -20,7 +20,7 @@ The model runs on Anthropic's servers, so the NAS only runs the terminal client.
 | In the container | On the NAS | What |
 |---|---|---|
 | `/workspace` | `<project folder>/workspace` | Git repos (`nas-ai-controller`, `media-studio`) |
-| `/videos` | `/volume1/YouTube` (`\\192.168.1.40\YouTube`) | Finished videos, not in git |
+| `/videos` | `<project folder>/videos` (`\\DXP2800GT-7649\docker\claude-code\videos`, mapped as `N:\videos` on the PC) | Finished videos, not in git |
 | `/home/node` | Docker volume `claude-home` | Claude login, SSH key, git config |
 
 ## Deploy or update (UGOS web UI)
@@ -30,7 +30,6 @@ The model runs on Anthropic's servers, so the NAS only runs the terminal client.
 3. Paste `docker-compose.yml` and click **Deploy**.
 4. Wait for `claude-code ready` in the container log.
 
-Before the first deploy with `/videos`, create a shared folder called `YouTube` in UGOS.
 
 ## Get into the container
 

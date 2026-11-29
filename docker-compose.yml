@@ -48,6 +48,7 @@ services:
         for d in /workspace /videos; do
           if [ "$$(stat -c %u $$d)" = "0" ]; then chown node:node $$d; fi
         done
+        su node -s /bin/bash -c 'mkdir -p /videos/_inbox /videos/{working-model,story-studio}/{01-drafts,02-ready,03-uploaded}'
         if [ ! -x /home/node/.local/bin/claude ]; then
           su node -s /bin/bash -c 'curl -fsSL https://claude.ai/install.sh | bash'
         fi
